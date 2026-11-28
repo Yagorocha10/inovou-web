@@ -2,8 +2,10 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { MODO_DETALHE_PRODUTO } from '../../../core/config/vitrine';
 import { provideLocalePtBr } from '../../../core/locale';
 import { ProdutoResumo } from '../../../core/models/catalogo';
+import { JanelaProdutoService } from '../janela-produto/janela-produto.service';
 import { CardProduto } from './card-produto';
 
 const controle: ProdutoResumo = {
@@ -29,7 +31,8 @@ describe('CardProduto', () => {
     }).compileComponents();
   });
 
-  it('deve mostrar nome, categoria, preço em reais e link do produto', async () => {
+  it('no formato antigo, mostra nome, categoria, preço em reais e link da página do produto', async () => {
+    TestBed.overrideProvider(MODO_DETALHE_PRODUTO, { useValue: 'pagina' });
     const fixture = TestBed.createComponent(CardProduto);
     fixture.componentRef.setInput('produto', controle);
     await fixture.whenStable();
@@ -70,13 +73,43 @@ describe('CardProduto', () => {
     });
   });
 
+  it('clicar na foto ou no nome abre a janela do produto em vez de mudar de página', async () => {
+    const abrir = vi.spyOn(TestBed.inject(JanelaProdutoService), 'abrir').mockReturnValue(null!);
+    const fixture = TestBed.createComponent(CardProduto);
+    fixture.componentRef.setInput('produto', controle);
+    await fixture.whenStable();
+    const card = fixture.nativeElement as HTMLElement;
+
+    expect(card.querySelector('a[href^="/produtos"]')).toBeNull();
+    (card.querySelector('button.card__nome') as HTMLButtonElement).click();
+    (card.querySelector('button.card__imagem') as HTMLButtonElement).click();
+
+    expect(abrir).toHaveBeenCalledTimes(2);
+    expect(abrir).toHaveBeenCalledWith(controle);
+  });
+
+  it('produto esgotado abre a janela pelo botão Ver detalhes', async () => {
+    const abrir = vi.spyOn(TestBed.inject(JanelaProdutoService), 'abrir').mockReturnValue(null!);
+    const fixture = TestBed.createComponent(CardProduto);
+    fixture.componentRef.setInput('produto', { ...controle, disponivel: false });
+    await fixture.whenStable();
+
+    (
+      (fixture.nativeElement as HTMLElement).querySelector(
+        'button.card__acao--detalhes',
+      ) as HTMLButtonElement
+    ).click();
+
+    expect(abrir).toHaveBeenCalledWith({ ...controle, disponivel: false });
+  });
+
   it('produto esgotado não tem botão de adicionar, só ver detalhes', async () => {
     const fixture = TestBed.createComponent(CardProduto);
     fixture.componentRef.setInput('produto', { ...controle, disponivel: false });
     await fixture.whenStable();
     const card = fixture.nativeElement as HTMLElement;
 
-    expect(card.querySelector('button.card__acao')).toBeNull();
+    expect(card.querySelector('button.card__acao:not(.card__acao--detalhes)')).toBeNull();
     expect(card.querySelector('.card__acao--detalhes')?.textContent).toContain('Ver detalhes');
   });
 

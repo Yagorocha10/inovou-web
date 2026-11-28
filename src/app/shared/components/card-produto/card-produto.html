@@ -20,18 +20,33 @@
       />
     </svg>
   </button>
-  <a
-    [routerLink]="['/produtos', produto().slug]"
-    class="card__imagem"
-    tabindex="-1"
-    aria-hidden="true"
-  >
+  <ng-template #foto>
     @if (produto().imagemPrincipal; as imagem) {
       <img [src]="imagem" alt="" loading="lazy" />
     } @else {
       <img class="card__sem-foto" src="marca-iv.png" alt="" loading="lazy" />
     }
-  </a>
+  </ng-template>
+  @if (abreJanela) {
+    <button
+      type="button"
+      class="card__imagem"
+      tabindex="-1"
+      aria-hidden="true"
+      (click)="verDetalhes()"
+    >
+      <ng-container [ngTemplateOutlet]="foto" />
+    </button>
+  } @else {
+    <a
+      [routerLink]="['/produtos', produto().slug]"
+      class="card__imagem"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      <ng-container [ngTemplateOutlet]="foto" />
+    </a>
+  }
   <div class="card__corpo">
     @if (produto().totalAvaliacoes && produto().notaMedia) {
       <span
@@ -55,7 +70,13 @@
     } @else {
       <span class="card__categoria">{{ produto().categoria.nome }}</span>
     }
-    <a [routerLink]="['/produtos', produto().slug]" class="card__nome">{{ produto().nome }}</a>
+    @if (abreJanela) {
+      <button type="button" class="card__nome" aria-haspopup="dialog" (click)="verDetalhes()">
+        {{ produto().nome }}
+      </button>
+    } @else {
+      <a [routerLink]="['/produtos', produto().slug]" class="card__nome">{{ produto().nome }}</a>
+    }
     <div class="card__valores">
       @if (produto().precoAnterior; as precoAnterior) {
         <span class="card__preco-anterior">
@@ -73,9 +94,20 @@
         {{ adicionando() ? 'Adicionando...' : 'Adicionar' }}
       </button>
     } @else {
-      <a [routerLink]="['/produtos', produto().slug]" class="card__acao card__acao--detalhes">
-        Ver detalhes
-      </a>
+      @if (abreJanela) {
+        <button
+          type="button"
+          class="card__acao card__acao--detalhes"
+          aria-haspopup="dialog"
+          (click)="verDetalhes()"
+        >
+          Ver detalhes
+        </button>
+      } @else {
+        <a [routerLink]="['/produtos', produto().slug]" class="card__acao card__acao--detalhes">
+          Ver detalhes
+        </a>
+      }
     }
   </div>
 </article>

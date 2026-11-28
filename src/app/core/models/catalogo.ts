@@ -34,6 +34,8 @@ export interface ProdutoDetalhe {
   imagens: string[];
   notaMedia?: number | null;
   totalAvaliacoes?: number;
+  caracteristicas?: string[];
+  totalVendidos?: number;
 }
 
 export interface Pagina<T> {
@@ -88,4 +90,19 @@ export interface Depoimento {
   produtoNome: string;
   produtoSlug: string;
   criadoEm: string;
+}
+
+export interface DepoimentoPublicado {
+  autor: string;
+  produto: string | null;
+  nota: number;
+  texto: string;
+}
+
+export interface DepoimentoDaVitrine {
+  autor: string;
+  nota: number;
+  texto: string;
+  produtoNome: string | null;
+  produtoSlug: string | null;
 }

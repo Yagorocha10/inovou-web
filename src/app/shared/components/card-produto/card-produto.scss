@@ -106,6 +106,13 @@
   }
 }
 
+button.card__imagem {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
 .card__imagem .card__sem-foto {
   width: 36%;
   height: 36%;
@@ -124,6 +131,15 @@
 .card__categoria {
   font-size: 12px;
   color: var(--inovou-text-muted);
+}
+
+button.card__nome {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .card__nome {

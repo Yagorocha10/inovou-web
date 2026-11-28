@@ -12,7 +12,10 @@ import { Categoria } from '../../../core/models/catalogo';
 import { AdminProdutosService } from '../../../core/services/admin-produtos.service';
 import { CategoriaService } from '../../../core/services/categoria.service';
 import {
+  caracteristicasDoTexto,
+  comCaracteristicas,
   comPrecoAnterior,
+  valoresParaFormulario,
   criarFormularioProdutoAdmin,
   FormularioProdutoAdmin,
 } from './formulario-produto-admin';
@@ -126,7 +129,7 @@ export class EditarProdutoAdmin implements ConfirmavelAoSair {
       this.produto.set(carregado);
       const dados = this.dadosDoProduto(carregado);
       this.dadosOriginais = dados;
-      this.formulario.reset(dados, { emitEvent: false });
+      this.formulario.reset(valoresParaFormulario(dados), { emitEvent: false });
       this.formulario.markAsPristine();
       this.formulario.markAsUntouched();
     });
@@ -168,6 +171,10 @@ export class EditarProdutoAdmin implements ConfirmavelAoSair {
 
   protected erroDoCampo(campo: keyof FormularioProdutoAdmin): string | null {
     const controle = this.formulario.controls[campo];
+    const problemaNasCaracteristicas = controle.getError('caracteristicas');
+    if (problemaNasCaracteristicas) {
+      return problemaNasCaracteristicas;
+    }
     if (controle.hasError('required')) {
       return 'Este campo é obrigatório.';
     }
@@ -210,16 +217,20 @@ export class EditarProdutoAdmin implements ConfirmavelAoSair {
     }
     const id = this.id();
     const valores = this.formulario.getRawValue();
-    const dados: DadosProduto = comPrecoAnterior(
-      {
-        nome: valores.nome.trim(),
-        descricao: valores.descricao.trim(),
-        preco: valores.preco!,
-        estoque: valores.estoque!,
-        categoriaId: valores.categoriaId!,
-        ativo: valores.ativo,
-      },
-      valores.precoAnterior,
+    const dados: DadosProduto = comCaracteristicas(
+      comPrecoAnterior(
+        {
+          nome: valores.nome.trim(),
+          descricao: valores.descricao.trim(),
+          preco: valores.preco!,
+          estoque: valores.estoque!,
+          categoriaId: valores.categoriaId!,
+          ativo: valores.ativo,
+        },
+        valores.precoAnterior,
+      ),
+      caracteristicasDoTexto(valores.caracteristicas),
+      (this.produto()?.caracteristicas?.length ?? 0) > 0,
     );
     if (id === null || !this.produto() || !this.dadosOriginais) {
       return;
@@ -394,23 +405,26 @@ export class EditarProdutoAdmin implements ConfirmavelAoSair {
     if (atualizarFormulario) {
       const dados = this.dadosDoProduto(produto);
       this.dadosOriginais = dados;
-      this.formulario.reset(dados, { emitEvent: false });
+      this.formulario.reset(valoresParaFormulario(dados), { emitEvent: false });
       this.formulario.markAsPristine();
       this.formulario.markAsUntouched();
     }
   }
 
   private dadosDoProduto(produto: ProdutoAdmin): DadosProduto {
-    return comPrecoAnterior(
-      {
-        nome: produto.nome,
-        descricao: produto.descricao,
-        preco: produto.preco,
-        estoque: produto.estoque,
-        categoriaId: produto.categoria.id,
-        ativo: produto.ativo,
-      },
-      produto.precoAnterior,
+    return comCaracteristicas(
+      comPrecoAnterior(
+        {
+          nome: produto.nome,
+          descricao: produto.descricao,
+          preco: produto.preco,
+          estoque: produto.estoque,
+          categoriaId: produto.categoria.id,
+          ativo: produto.ativo,
+        },
+        produto.precoAnterior,
+      ),
+      produto.caracteristicas ?? [],
     );
   }
 

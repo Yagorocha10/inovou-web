@@ -39,6 +39,7 @@ describe('rotas administrativas', () => {
       'produtos',
       'produtos/novo',
       'produtos/:id',
+      'depoimentos',
       'pedidos',
       'pedidos/:id',
     ]);

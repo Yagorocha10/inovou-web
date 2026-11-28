@@ -20,6 +20,7 @@ export interface ProdutoAdmin {
   ativo: boolean;
   categoria: Categoria;
   imagens: ImagemAdmin[];
+  caracteristicas?: string[];
 }
 
 export interface DadosProduto {
@@ -29,6 +30,25 @@ export interface DadosProduto {
   precoAnterior?: number | null;
   estoque: number;
   categoriaId: number;
+  ativo: boolean;
+  caracteristicas?: string[];
+}
+
+export interface DepoimentoAdmin {
+  id: number;
+  autor: string;
+  produto: string | null;
+  nota: number;
+  texto: string;
+  ativo: boolean;
+  criadoEm: string;
+}
+
+export interface DadosDepoimento {
+  autor: string;
+  produto: string | null;
+  nota: number;
+  texto: string;
   ativo: boolean;
 }
 

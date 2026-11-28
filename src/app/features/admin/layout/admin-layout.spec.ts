@@ -16,7 +16,7 @@ describe('AdminLayout', () => {
 
     const pagina = fixture.nativeElement as HTMLElement;
     expect(pagina.querySelector('nav[aria-label="Seções do painel"]')).not.toBeNull();
-    expect(pagina.querySelectorAll('.admin__nav a').length).toBe(3);
+    expect(pagina.querySelectorAll('.admin__nav a').length).toBe(4);
     expect(pagina.querySelector('a[href="/admin/produtos"]')?.textContent?.trim()).toBe('Produtos');
     expect(pagina.querySelector('a[href="/admin/pedidos"]')?.textContent?.trim()).toBe('Pedidos');
     expect(pagina.querySelector('router-outlet')).not.toBeNull();

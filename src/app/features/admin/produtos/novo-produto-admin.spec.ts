@@ -84,6 +84,7 @@ describe('NovoProdutoAdmin', () => {
       estoque: 0,
       categoriaId: 4,
       ativo: true,
+      caracteristicas: '',
     });
   }
 
@@ -265,6 +266,7 @@ describe('NovoProdutoAdmin', () => {
       estoque: 0,
       categoriaId: 4,
       ativo: true,
+      caracteristicas: '',
     });
   });
 
@@ -326,6 +328,7 @@ describe('NovoProdutoAdmin', () => {
       estoque: 0,
       categoriaId: 4,
       ativo: true,
+      caracteristicas: '',
     });
   });
 

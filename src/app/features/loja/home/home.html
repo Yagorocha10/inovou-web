@@ -231,16 +231,20 @@
               </svg>
             }
           </div>
-          <blockquote class="depoimento__texto">“{{ depoimento.comentario }}”</blockquote>
+          <blockquote class="depoimento__texto">“{{ depoimento.texto }}”</blockquote>
           <figcaption class="depoimento__autor">
             <span class="depoimento__inicial" aria-hidden="true">{{
               depoimento.autor.charAt(0)
             }}</span>
             <span>
               <b>{{ depoimento.autor }}</b>
-              <a [routerLink]="['/produtos', depoimento.produtoSlug]" class="depoimento__produto">
-                Comprou {{ depoimento.produtoNome }}
-              </a>
+              @if (depoimento.produtoSlug) {
+                <a [routerLink]="['/produtos', depoimento.produtoSlug]" class="depoimento__produto">
+                  Comprou {{ depoimento.produtoNome }}
+                </a>
+              } @else if (depoimento.produtoNome) {
+                <span class="depoimento__produto">Comprou {{ depoimento.produtoNome }}</span>
+              }
             </span>
           </figcaption>
         </figure>

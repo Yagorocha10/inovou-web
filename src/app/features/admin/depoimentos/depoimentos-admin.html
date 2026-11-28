@@ -1,0 +1,152 @@
+<section class="depoimentos-admin" aria-labelledby="titulo-depoimentos-admin">
+  <header class="cabecalho">
+    <h1 id="titulo-depoimentos-admin" class="titulo-secao">Depoimentos</h1>
+    <p class="cabecalho__texto">
+      Cadastre o que clientes de verdade disseram sobre a loja, por exemplo no WhatsApp. Os
+      depoimentos marcados para aparecer vão para a seção "O que nossos clientes dizem" da página
+      inicial, junto com as avaliações feitas no site.
+    </p>
+  </header>
+
+  <form class="cartao formulario" [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+    <h2 class="cartao__titulo">{{ emEdicao() ? 'Editar depoimento' : 'Novo depoimento' }}</h2>
+
+    <div class="grade">
+      <label class="campo">
+        <span>Nome do cliente</span>
+        <input type="text" formControlName="autor" maxlength="80" placeholder="Mariana S." />
+        @if (campoInvalido('autor')) {
+          <small class="campo__erro">Informe o nome do cliente, com até 80 caracteres.</small>
+        } @else {
+          <small class="campo__dica">Use só o primeiro nome e a inicial do sobrenome.</small>
+        }
+      </label>
+
+      <label class="campo">
+        <span>O que comprou, opcional</span>
+        <input type="text" formControlName="produto" maxlength="120" placeholder="Console R36S" />
+        @if (campoInvalido('produto')) {
+          <small class="campo__erro">Use até 120 caracteres.</small>
+        }
+      </label>
+
+      <label class="campo">
+        <span>Nota</span>
+        <select formControlName="nota">
+          @for (nota of notas; track nota) {
+            <option [ngValue]="nota">{{ nota }} {{ nota === 1 ? 'estrela' : 'estrelas' }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <label class="campo">
+      <span>O que o cliente disse</span>
+      <textarea formControlName="texto" rows="3" maxlength="400"></textarea>
+      @if (campoInvalido('texto')) {
+        <small class="campo__erro">Escreva o depoimento, com até 400 caracteres.</small>
+      } @else {
+        <small class="campo__dica"
+          >Copie as palavras do cliente e peça licença a ele antes de publicar.</small
+        >
+      }
+    </label>
+
+    <label class="opcao">
+      <input type="checkbox" formControlName="ativo" />
+      Mostrar na página inicial
+    </label>
+
+    @if (erro(); as mensagem) {
+      <p class="campo__erro" role="alert">{{ mensagem }}</p>
+    }
+
+    <div class="acoes">
+      <button class="botao botao--primario" type="submit" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : emEdicao() ? 'Salvar alterações' : 'Cadastrar depoimento' }}
+      </button>
+      @if (emEdicao()) {
+        <button class="botao botao--secundario" type="button" (click)="cancelarEdicao()">
+          Cancelar edição
+        </button>
+      }
+    </div>
+  </form>
+
+  @if (depoimentos.isLoading()) {
+    <p class="estado" role="status">Carregando depoimentos...</p>
+  } @else if (depoimentos.error()) {
+    <div class="estado" role="alert">
+      <strong>Não foi possível carregar os depoimentos.</strong>
+      <button class="botao botao--secundario" type="button" (click)="depoimentos.reload()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (depoimentos.hasValue() && depoimentos.value().length === 0) {
+    <p class="estado">Nenhum depoimento cadastrado ainda.</p>
+  } @else if (depoimentos.hasValue()) {
+    <ul class="lista">
+      @for (depoimento of depoimentos.value(); track depoimento.id) {
+        <li class="item" [class.item--oculto]="!depoimento.ativo">
+          <div class="item__topo">
+            <span class="item__estrelas" [attr.aria-label]="'Nota ' + depoimento.nota + ' de 5'">
+              @for (estrela of cincoEstrelas; track estrela) {
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  aria-hidden="true"
+                  [class.apagada]="estrela > depoimento.nota"
+                >
+                  <path
+                    d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
+                  />
+                </svg>
+              }
+            </span>
+            <span class="item__situacao">{{
+              depoimento.ativo ? 'Na página inicial' : 'Oculto'
+            }}</span>
+          </div>
+          <blockquote class="item__texto">“{{ depoimento.texto }}”</blockquote>
+          <p class="item__autor">
+            <b>{{ depoimento.autor }}</b>
+            @if (depoimento.produto) {
+              <span> · Comprou {{ depoimento.produto }}</span>
+            }
+            <span> · {{ depoimento.criadoEm | date: 'dd/MM/yyyy' }}</span>
+          </p>
+          <div class="item__acoes">
+            @if (confirmandoExclusao() === depoimento.id) {
+              <span class="item__pergunta">Excluir este depoimento?</span>
+              <button class="botao botao--perigo" type="button" (click)="excluir(depoimento)">
+                Sim, excluir
+              </button>
+              <button class="botao botao--secundario" type="button" (click)="desistirDaExclusao()">
+                Não
+              </button>
+            } @else {
+              <button class="botao botao--secundario" type="button" (click)="editar(depoimento)">
+                Editar
+              </button>
+              <button
+                class="botao botao--secundario"
+                type="button"
+                (click)="alternarVisibilidade(depoimento)"
+              >
+                {{ depoimento.ativo ? 'Ocultar' : 'Mostrar' }}
+              </button>
+              <button
+                class="botao botao--secundario"
+                type="button"
+                (click)="pedirExclusao(depoimento.id)"
+              >
+                Excluir
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

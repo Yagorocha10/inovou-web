@@ -3,12 +3,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { catchError, of } from 'rxjs';
-import { Categoria } from '../../../core/models/catalogo';
+import { catchError, forkJoin, map, of } from 'rxjs';
+import { Categoria, Depoimento, DepoimentoPublicado } from '../../../core/models/catalogo';
 import { AvaliacaoService } from '../../../core/services/avaliacao.service';
 import { CategoriaService } from '../../../core/services/categoria.service';
+import { DepoimentoService } from '../../../core/services/depoimento.service';
 import { ProdutoService } from '../../../core/services/produto.service';
 import { CardProduto } from '../../../shared/components/card-produto/card-produto';
+import { DEPOIMENTOS_NA_HOME, juntarDepoimentos } from './depoimentos-da-vitrine';
 
 interface Vantagem {
   icone: string;
@@ -44,6 +46,7 @@ export class Home {
   private readonly produtoService = inject(ProdutoService);
   private readonly categoriaService = inject(CategoriaService);
   private readonly avaliacaoService = inject(AvaliacaoService);
+  private readonly depoimentoService = inject(DepoimentoService);
 
   protected readonly destaques = rxResource({
     stream: () => this.produtoService.destaques(8),
@@ -74,7 +77,15 @@ export class Home {
   });
 
   protected readonly depoimentos = rxResource({
-    stream: () => this.avaliacaoService.recentes(3).pipe(catchError(() => of([]))),
+    stream: () =>
+      forkJoin({
+        publicados: this.depoimentoService
+          .publicados(DEPOIMENTOS_NA_HOME)
+          .pipe(catchError(() => of([] as DepoimentoPublicado[]))),
+        avaliacoes: this.avaliacaoService
+          .recentes(DEPOIMENTOS_NA_HOME)
+          .pipe(catchError(() => of([] as Depoimento[]))),
+      }).pipe(map(({ publicados, avaliacoes }) => juntarDepoimentos(publicados, avaliacoes))),
   });
 
   protected readonly categorias = rxResource({

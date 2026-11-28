@@ -1,17 +1,19 @@
-import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
+import { MODO_DETALHE_PRODUTO } from '../../../core/config/vitrine';
 import { mensagemDeErro } from '../../../core/erro-api';
 import { ProdutoResumo } from '../../../core/models/catalogo';
 import { AuthService } from '../../../core/services/auth.service';
 import { CarrinhoService } from '../../../core/services/carrinho.service';
 import { FavoritosService } from '../../../core/services/favoritos.service';
+import { JanelaProdutoService } from '../janela-produto/janela-produto.service';
 
 @Component({
   selector: 'app-card-produto',
-  imports: [RouterLink, CurrencyPipe, DecimalPipe, MatIconModule],
+  imports: [RouterLink, CurrencyPipe, DecimalPipe, NgTemplateOutlet, MatIconModule],
   templateUrl: './card-produto.html',
   styleUrl: './card-produto.scss',
 })
@@ -20,7 +22,9 @@ export class CardProduto {
   private readonly carrinho = inject(CarrinhoService);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly janela = inject(JanelaProdutoService);
   protected readonly favoritos = inject(FavoritosService);
+  protected readonly abreJanela = inject(MODO_DETALHE_PRODUTO) === 'janela';
 
   readonly produto = input.required<ProdutoResumo>();
 
@@ -30,6 +34,10 @@ export class CardProduto {
   );
 
   protected readonly adicionando = signal(false);
+
+  protected verDetalhes(): void {
+    this.janela.abrir(this.produto());
+  }
 
   protected adicionar(): void {
     const produto = this.produto();

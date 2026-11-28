@@ -115,6 +115,12 @@ export const routes: Routes = [
         title: 'Produto | Admin | Inovou Store',
       },
       {
+        path: 'depoimentos',
+        loadComponent: () =>
+          import('./features/admin/depoimentos/depoimentos-admin').then((m) => m.DepoimentosAdmin),
+        title: 'Depoimentos | Admin | Inovou Store',
+      },
+      {
         path: 'pedidos',
         loadComponent: () =>
           import('./features/admin/pedidos/lista-pedidos-admin').then((m) => m.ListaPedidosAdmin),

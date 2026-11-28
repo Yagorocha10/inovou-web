@@ -64,6 +64,22 @@
           }
         </label>
 
+        <label class="campo">
+          <span>Características, opcional</span>
+          <textarea
+            formControlName="caracteristicas"
+            rows="4"
+            placeholder="Tela IPS de 3,5 polegadas&#10;Bateria de 3500 mAh"
+          ></textarea>
+          @if (campoInvalido('caracteristicas')) {
+            <small class="campo__erro">{{ erroDoCampo('caracteristicas') }}</small>
+          } @else if (erroServidor('caracteristicas'); as mensagem) {
+            <small class="campo__erro">{{ mensagem }}</small>
+          } @else {
+            <small class="campo__dica">Uma por linha, até 6. Aparecem com um sinal de confirmado na janela do produto.</small>
+          }
+        </label>
+
         <div class="grade-campos">
           <label class="campo">
             <span>Preço (R$)</span>

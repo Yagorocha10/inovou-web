@@ -1,0 +1,147 @@
+.depoimentos-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 880px;
+}
+
+.cabecalho__texto {
+  margin: 8px 0 0;
+  max-width: 64ch;
+  color: var(--inovou-text-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.campo textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--inovou-border);
+  border-radius: 10px;
+  background: var(--inovou-surface);
+  color: var(--inovou-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  resize: vertical;
+
+  &:focus {
+    outline: 2px solid var(--inovou-blue-soft);
+    border-color: var(--inovou-blue);
+  }
+
+  &.ng-invalid.ng-touched {
+    border-color: #b3261e;
+  }
+}
+
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.estado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  color: var(--inovou-text-muted);
+}
+
+.lista {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  padding: 20px;
+  border: 1px solid var(--inovou-border);
+  border-radius: 16px;
+  background: var(--inovou-surface);
+}
+
+.item--oculto {
+  background: var(--inovou-muted);
+
+  .item__texto,
+  .item__autor {
+    color: var(--inovou-text-muted);
+  }
+}
+
+.item__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.item__estrelas {
+  display: flex;
+  gap: 2px;
+
+  svg {
+    fill: var(--inovou-star);
+  }
+
+  svg.apagada {
+    fill: var(--inovou-border);
+  }
+}
+
+.item__situacao {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--inovou-text-muted);
+}
+
+.item__texto {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.item__autor {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--inovou-text);
+}
+
+.item__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.item__pergunta {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

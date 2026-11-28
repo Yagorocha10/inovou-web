@@ -10,6 +10,8 @@ import { AdminProdutosService } from '../../../core/services/admin-produtos.serv
 import { CategoriaService } from '../../../core/services/categoria.service';
 import { ConfirmavelAoSair } from '../../../core/guards/alteracoes-nao-salvas.guard';
 import {
+  caracteristicasDoTexto,
+  comCaracteristicas,
   comPrecoAnterior,
   criarFormularioProdutoAdmin,
   FormularioProdutoAdmin,
@@ -80,16 +82,19 @@ export class NovoProdutoAdmin implements ConfirmavelAoSair {
     }
 
     const valores = this.formulario.getRawValue();
-    const dados: DadosProduto = comPrecoAnterior(
-      {
-        nome: valores.nome.trim(),
-        descricao: valores.descricao.trim(),
-        preco: valores.preco!,
-        estoque: valores.estoque!,
-        categoriaId: valores.categoriaId!,
-        ativo: valores.ativo,
-      },
-      valores.precoAnterior,
+    const dados: DadosProduto = comCaracteristicas(
+      comPrecoAnterior(
+        {
+          nome: valores.nome.trim(),
+          descricao: valores.descricao.trim(),
+          preco: valores.preco!,
+          estoque: valores.estoque!,
+          categoriaId: valores.categoriaId!,
+          ativo: valores.ativo,
+        },
+        valores.precoAnterior,
+      ),
+      caracteristicasDoTexto(valores.caracteristicas),
     );
 
     this.erro.set(null);
@@ -121,6 +126,10 @@ export class NovoProdutoAdmin implements ConfirmavelAoSair {
 
   protected erroDoCampo(campo: keyof FormularioProdutoAdmin): string | null {
     const controle = this.formulario.controls[campo];
+    const problemaNasCaracteristicas = controle.getError('caracteristicas');
+    if (problemaNasCaracteristicas) {
+      return problemaNasCaracteristicas;
+    }
     if (controle.hasError('required')) {
       return 'Este campo é obrigatório.';
     }
