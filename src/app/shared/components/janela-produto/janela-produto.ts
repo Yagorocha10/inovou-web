@@ -1,6 +1,6 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
@@ -39,9 +39,16 @@ export class JanelaProduto {
     this.detalhe.hasValue() ? this.detalhe.value() : undefined,
   );
 
-  protected readonly imagem = computed(
-    () => this.carregado()?.imagens?.[0] ?? this.produto.imagemPrincipal ?? null,
-  );
+  private readonly trilho = viewChild<ElementRef<HTMLElement>>('trilho');
+
+  protected readonly fotos = computed(() => {
+    const doDetalhe = this.carregado()?.imagens ?? [];
+    if (doDetalhe.length > 0) {
+      return doDetalhe;
+    }
+    return this.produto.imagemPrincipal ? [this.produto.imagemPrincipal] : [];
+  });
+  protected readonly fotoAtual = signal(0);
   protected readonly preco = computed(() => this.carregado()?.preco ?? this.produto.preco);
   protected readonly precoAnterior = computed(() =>
     this.carregado() ? this.carregado()!.precoAnterior : this.produto.precoAnterior,
@@ -82,6 +89,49 @@ export class JanelaProduto {
 
   protected fechar(): void {
     this.janela.close();
+  }
+
+  protected irPara(indice: number): void {
+    const total = this.fotos().length;
+    if (total === 0) {
+      return;
+    }
+    const destino = Math.min(Math.max(indice, 0), total - 1);
+    this.fotoAtual.set(destino);
+    const trilho = this.trilho()?.nativeElement;
+    if (!trilho) {
+      return;
+    }
+    const esquerda = destino * trilho.clientWidth;
+    if (typeof trilho.scrollTo === 'function') {
+      trilho.scrollTo({ left: esquerda, behavior: this.semAnimacao() ? 'auto' : 'smooth' });
+    } else {
+      trilho.scrollLeft = esquerda;
+    }
+  }
+
+  protected aoRolarFotos(): void {
+    const trilho = this.trilho()?.nativeElement;
+    if (!trilho || trilho.clientWidth === 0) {
+      return;
+    }
+    const indice = Math.min(
+      Math.round(trilho.scrollLeft / trilho.clientWidth),
+      this.fotos().length - 1,
+    );
+    if (indice !== this.fotoAtual()) {
+      this.fotoAtual.set(indice);
+    }
+  }
+
+  protected aoTeclarNasFotos(evento: KeyboardEvent): void {
+    if (evento.key === 'ArrowRight') {
+      evento.preventDefault();
+      this.irPara(this.fotoAtual() + 1);
+    } else if (evento.key === 'ArrowLeft') {
+      evento.preventDefault();
+      this.irPara(this.fotoAtual() - 1);
+    }
   }
 
   protected alterarQuantidade(delta: number): void {
@@ -134,6 +184,13 @@ export class JanelaProduto {
     this.fechar();
     this.router.navigate(['/entrar'], { queryParams: { retorno: this.router.url } });
     return false;
+  }
+
+  private semAnimacao(): boolean {
+    return (
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
   }
 
   private avisarErro(falha: unknown, padrao: string): void {

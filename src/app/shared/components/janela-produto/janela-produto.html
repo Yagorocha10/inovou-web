@@ -5,10 +5,66 @@
     } @else if (desconto() > 0) {
       <span class="janela__selo">-{{ desconto() }}% OFF</span>
     }
-    @if (imagem(); as foto) {
-      <img [src]="foto" [alt]="produto.nome" />
-    } @else {
-      <img class="janela__sem-foto" src="marca-iv.png" alt="" />
+    <div
+      #trilho
+      class="janela__trilho"
+      tabindex="0"
+      role="group"
+      aria-roledescription="carrossel"
+      [attr.aria-label]="'Fotos de ' + produto.nome"
+      (scroll)="aoRolarFotos()"
+      (keydown)="aoTeclarNasFotos($event)"
+    >
+      @for (foto of fotos(); track $index; let indice = $index) {
+        <div
+          class="janela__slide"
+          role="group"
+          aria-roledescription="foto"
+          [attr.aria-label]="'Foto ' + (indice + 1) + ' de ' + fotos().length"
+        >
+          <img
+            [src]="foto"
+            [alt]="indice === 0 ? produto.nome : ''"
+            [attr.loading]="indice === 0 ? 'eager' : 'lazy'"
+            draggable="false"
+          />
+        </div>
+      } @empty {
+        <div class="janela__slide">
+          <img class="janela__sem-foto" src="marca-iv.png" alt="" />
+        </div>
+      }
+    </div>
+    @if (fotos().length > 1) {
+      <button
+        type="button"
+        class="janela__seta janela__seta--anterior"
+        aria-label="Foto anterior"
+        [disabled]="fotoAtual() === 0"
+        (click)="irPara(fotoAtual() - 1)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+      </button>
+      <button
+        type="button"
+        class="janela__seta janela__seta--proxima"
+        aria-label="Próxima foto"
+        [disabled]="fotoAtual() === fotos().length - 1"
+        (click)="irPara(fotoAtual() + 1)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+      </button>
+      <div class="janela__pontos">
+        @for (foto of fotos(); track $index; let indice = $index) {
+          <button
+            type="button"
+            [class.janela__ponto--ativo]="indice === fotoAtual()"
+            [attr.aria-label]="'Ver foto ' + (indice + 1)"
+            [attr.aria-current]="indice === fotoAtual() ? 'true' : null"
+            (click)="irPara(indice)"
+          ></button>
+        }
+      </div>
     }
   </div>
 

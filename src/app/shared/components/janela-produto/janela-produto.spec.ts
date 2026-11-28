@@ -125,6 +125,50 @@ describe('JanelaProduto', () => {
     expect(tela.textContent).not.toContain('sem juros');
   });
 
+  it('mostra todas as fotos do produto e deixa passar para o lado', async () => {
+    const tela = await abrir(resumo, {
+      ...detalhe,
+      imagens: ['/uploads/frente.jpg', '/uploads/lado.jpg', '/uploads/caixa.jpg'],
+    });
+    const fotos = () =>
+      [...tela.querySelectorAll('.janela__slide img')].map((foto) => foto.getAttribute('src'));
+    const pontoAtual = () =>
+      [...tela.querySelectorAll('.janela__pontos button')].findIndex(
+        (ponto) => ponto.getAttribute('aria-current') === 'true',
+      );
+    const anterior = tela.querySelector('[aria-label="Foto anterior"]') as HTMLButtonElement;
+    const proxima = tela.querySelector('[aria-label="Próxima foto"]') as HTMLButtonElement;
+
+    expect(fotos()).toEqual(['/uploads/frente.jpg', '/uploads/lado.jpg', '/uploads/caixa.jpg']);
+    expect(tela.querySelectorAll('.janela__pontos button')).toHaveLength(3);
+    expect(pontoAtual()).toBe(0);
+    expect(anterior.disabled).toBe(true);
+
+    proxima.click();
+    await atualizar();
+    expect(pontoAtual()).toBe(1);
+    expect(anterior.disabled).toBe(false);
+
+    (tela.querySelectorAll('.janela__pontos button')[2] as HTMLButtonElement).click();
+    await atualizar();
+    expect(pontoAtual()).toBe(2);
+    expect(proxima.disabled).toBe(true);
+
+    (tela.querySelector('.janela__trilho') as HTMLElement).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowLeft' }),
+    );
+    await atualizar();
+    expect(pontoAtual()).toBe(1);
+  });
+
+  it('com uma foto só não mostra setas nem bolinhas', async () => {
+    const tela = await abrir();
+
+    expect(tela.querySelectorAll('.janela__slide')).toHaveLength(1);
+    expect(tela.querySelector('.janela__seta')).toBeNull();
+    expect(tela.querySelector('.janela__pontos')).toBeNull();
+  });
+
   it('sem avaliações nem vendas mostra a categoria e não inventa números', async () => {
     const tela = await abrir(
       { ...resumo, notaMedia: null, totalAvaliacoes: 0, precoAnterior: null },
