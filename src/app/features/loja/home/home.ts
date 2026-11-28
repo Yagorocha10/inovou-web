@@ -117,9 +117,7 @@ export class Home {
     this.fotosQueFalharam.update((atuais) => new Set([...atuais, slug]));
   }
 
-  protected estrelas(nota: number): number[] {
-    return Array.from({ length: Math.round(nota) }, (_, indice) => indice);
-  }
+  protected readonly cincoEstrelas = [1, 2, 3, 4, 5];
 }
 
 function posicaoDoBloco(categoria: Categoria): number {
