@@ -3,10 +3,11 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
-import { MODO_DETALHE_PRODUTO } from '../../../core/config/vitrine';
+import { MODO_COMPRA, MODO_DETALHE_PRODUTO } from '../../../core/config/vitrine';
 import { mensagemDeErro } from '../../../core/erro-api';
 import { ProdutoResumo } from '../../../core/models/catalogo';
 import { AuthService } from '../../../core/services/auth.service';
+import { CarrinhoWhatsappService } from '../../../core/services/carrinho-whatsapp.service';
 import { CarrinhoService } from '../../../core/services/carrinho.service';
 import { FavoritosService } from '../../../core/services/favoritos.service';
 import { JanelaProdutoService } from '../janela-produto/janela-produto.service';
@@ -23,6 +24,8 @@ export class CardProduto {
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
   private readonly janela = inject(JanelaProdutoService);
+  private readonly carrinhoWhatsapp = inject(CarrinhoWhatsappService);
+  private readonly compraPeloWhatsapp = inject(MODO_COMPRA) === 'whatsapp';
   protected readonly favoritos = inject(FavoritosService);
   protected readonly abreJanela = inject(MODO_DETALHE_PRODUTO) === 'janela';
 
@@ -41,6 +44,17 @@ export class CardProduto {
 
   protected adicionar(): void {
     const produto = this.produto();
+    if (this.compraPeloWhatsapp) {
+      this.carrinhoWhatsapp.adicionar({
+        id: produto.id,
+        slug: produto.slug,
+        nome: produto.nome,
+        preco: produto.preco,
+        imagem: produto.imagemPrincipal ?? null,
+      });
+      this.avisarAdicionado();
+      return;
+    }
     if (!this.auth.logado()) {
       this.router.navigate(['/entrar'], { queryParams: { retorno: `/produtos/${produto.slug}` } });
       return;
@@ -49,10 +63,7 @@ export class CardProduto {
     this.carrinho.adicionar(produto.id, 1).subscribe({
       next: () => {
         this.adicionando.set(false);
-        this.snackBar
-          .open('Produto adicionado ao carrinho', 'Ver carrinho', { duration: 4000 })
-          .onAction()
-          .subscribe(() => this.router.navigate(['/carrinho']));
+        this.avisarAdicionado();
       },
       error: (falha: unknown) => {
         this.adicionando.set(false);
@@ -61,5 +72,12 @@ export class CardProduto {
         });
       },
     });
+  }
+
+  private avisarAdicionado(): void {
+    this.snackBar
+      .open('Produto adicionado ao carrinho', 'Ver carrinho', { duration: 4000 })
+      .onAction()
+      .subscribe(() => this.router.navigate(['/carrinho']));
   }
 }

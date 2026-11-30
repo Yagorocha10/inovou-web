@@ -4,14 +4,15 @@ import { Component, ElementRef, computed, inject, signal, viewChild } from '@ang
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
+import { MODO_COMPRA, WHATSAPP_LOJA } from '../../../core/config/vitrine';
 import { mensagemDeErro } from '../../../core/erro-api';
+import { abrirWhatsapp, mensagemDoPedido } from '../../../core/pedido-whatsapp';
 import { ProdutoResumo } from '../../../core/models/catalogo';
 import { AuthService } from '../../../core/services/auth.service';
+import { CarrinhoWhatsappService } from '../../../core/services/carrinho-whatsapp.service';
 import { CarrinhoService } from '../../../core/services/carrinho.service';
 import { FavoritosService } from '../../../core/services/favoritos.service';
 import { ProdutoService } from '../../../core/services/produto.service';
-
-const WHATSAPP_LOJA = '559187226520';
 
 @Component({
   selector: 'app-janela-produto',
@@ -26,6 +27,8 @@ export class JanelaProduto {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly carrinhoWhatsapp = inject(CarrinhoWhatsappService);
+  private readonly compraPeloWhatsapp = inject(MODO_COMPRA) === 'whatsapp';
   protected readonly favoritos = inject(FavoritosService);
 
   protected readonly produto = inject<ProdutoResumo>(DIALOG_DATA);
@@ -139,6 +142,12 @@ export class JanelaProduto {
   }
 
   protected adicionarAoCarrinho(): void {
+    if (this.compraPeloWhatsapp) {
+      this.carrinhoWhatsapp.adicionar(this.produtoParaCarrinho(), this.quantidade());
+      this.fechar();
+      this.avisarAdicionado();
+      return;
+    }
     if (!this.podeComprar()) {
       return;
     }
@@ -147,10 +156,7 @@ export class JanelaProduto {
       next: () => {
         this.adicionando.set(false);
         this.fechar();
-        this.snackBar
-          .open('Produto adicionado ao carrinho', 'Ver carrinho', { duration: 4000 })
-          .onAction()
-          .subscribe(() => this.router.navigate(['/carrinho']));
+        this.avisarAdicionado();
       },
       error: (falha: unknown) => {
         this.adicionando.set(false);
@@ -160,6 +166,13 @@ export class JanelaProduto {
   }
 
   protected comprarAgora(): void {
+    if (this.compraPeloWhatsapp) {
+      const produto = this.produtoParaCarrinho();
+      abrirWhatsapp(
+        mensagemDoPedido([{ ...produto, quantidade: this.quantidade() }], window.location.origin),
+      );
+      return;
+    }
     if (!this.podeComprar()) {
       return;
     }
@@ -175,6 +188,24 @@ export class JanelaProduto {
         this.avisarErro(falha, 'Não foi possível iniciar a compra.');
       },
     });
+  }
+
+  private produtoParaCarrinho() {
+    return {
+      id: this.produto.id,
+      slug: this.produto.slug,
+      nome: this.produto.nome,
+      preco: this.preco(),
+      imagem: this.fotos()[0] ?? null,
+      estoque: this.carregado()?.estoque ?? null,
+    };
+  }
+
+  private avisarAdicionado(): void {
+    this.snackBar
+      .open('Produto adicionado ao carrinho', 'Ver carrinho', { duration: 4000 })
+      .onAction()
+      .subscribe(() => this.router.navigate(['/carrinho']));
   }
 
   private podeComprar(): boolean {

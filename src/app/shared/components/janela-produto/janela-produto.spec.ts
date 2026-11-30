@@ -1,4 +1,5 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { MODO_COMPRA } from '../../../core/config/vitrine';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -63,8 +64,12 @@ describe('JanelaProduto', () => {
     telaAtual.detectChanges();
   }
 
-  async function abrir(produto: ProdutoResumo = resumo, carregado: ProdutoDetalhe = detalhe) {
-    await TestBed.configureTestingModule({
+  async function abrir(
+    produto: ProdutoResumo = resumo,
+    carregado: ProdutoDetalhe = detalhe,
+    modo: 'site' | 'whatsapp' = 'site',
+  ) {
+    TestBed.configureTestingModule({
       imports: [JanelaProduto],
       providers: [
         provideRouter([]),
@@ -74,7 +79,9 @@ describe('JanelaProduto', () => {
         { provide: DIALOG_DATA, useValue: produto },
         { provide: DialogRef, useValue: { close: fechar } },
       ],
-    }).compileComponents();
+    });
+    TestBed.overrideProvider(MODO_COMPRA, { useValue: modo });
+    await TestBed.compileComponents();
     http = TestBed.inject(HttpTestingController);
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
@@ -224,6 +231,35 @@ describe('JanelaProduto', () => {
     http.expectNone('/api/carrinho/itens');
     expect(fechar).toHaveBeenCalled();
     expect(router.navigate).toHaveBeenCalledWith(['/entrar'], { queryParams: { retorno: '/' } });
+  });
+
+  it('no modo WhatsApp, comprar agora abre a conversa com o produto e a quantidade', async () => {
+    const abrirJanela = vi.spyOn(window, 'open').mockReturnValue(null);
+    const tela = await abrir(resumo, detalhe, 'whatsapp');
+
+    (tela.querySelector('[aria-label="Aumentar"]') as HTMLButtonElement).click();
+    await atualizar();
+    botao(tela, 'Comprar agora').click();
+
+    http.expectNone('/api/carrinho/itens');
+    expect(router.navigate).not.toHaveBeenCalled();
+    const texto = decodeURIComponent(String(abrirJanela.mock.calls[0][0]).split('?text=')[1]);
+    expect(texto).toContain('2x Console portátil R36S - R$ 329,90 cada');
+    expect(texto).toContain('Total: R$ 659,80');
+    abrirJanela.mockRestore();
+  });
+
+  it('no modo WhatsApp, adicionar guarda no carrinho sem pedir login', async () => {
+    const tela = await abrir(resumo, detalhe, 'whatsapp');
+
+    botao(tela, 'Adicionar ao carrinho').click();
+
+    http.expectNone('/api/carrinho/itens');
+    expect(router.navigate).not.toHaveBeenCalledWith(['/entrar'], expect.anything());
+    expect(fechar).toHaveBeenCalled();
+    expect(JSON.parse(localStorage.getItem('inovou.carrinho-whatsapp') ?? '[]')).toEqual([
+      expect.objectContaining({ produtoId: 4, quantidade: 1, estoque: 2, preco: 329.9 }),
+    ]);
   });
 
   it('produto esgotado não deixa comprar e oferece o WhatsApp', async () => {

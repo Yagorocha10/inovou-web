@@ -1,4 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
+import { MODO_COMPRA } from '../../../core/config/vitrine';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
@@ -25,6 +26,7 @@ describe('Header', () => {
       imports: [Header],
       providers: [
         provideRouter([]),
+        { provide: MODO_COMPRA, useValue: 'site' },
         provideHttpClient(),
         { provide: CarrinhoService, useValue: { quantidadeTotal: quantidadeCarrinho } },
         { provide: CategoriaService, useValue: { listar: () => of([]) } },

@@ -4,6 +4,8 @@ import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { catchError, of } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
+import { MODO_COMPRA } from '../../../core/config/vitrine';
+import { CarrinhoWhatsappService } from '../../../core/services/carrinho-whatsapp.service';
 import { CarrinhoService } from '../../../core/services/carrinho.service';
 import { CategoriaService } from '../../../core/services/categoria.service';
 import { FavoritosService } from '../../../core/services/favoritos.service';
@@ -20,7 +22,10 @@ export class Header {
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
 
-  protected readonly quantidadeCarrinho = inject(CarrinhoService).quantidadeTotal;
+  protected readonly quantidadeCarrinho =
+    inject(MODO_COMPRA) === 'whatsapp'
+      ? inject(CarrinhoWhatsappService).quantidadeTotal
+      : inject(CarrinhoService).quantidadeTotal;
 
   protected readonly categorias = toSignal(
     inject(CategoriaService)

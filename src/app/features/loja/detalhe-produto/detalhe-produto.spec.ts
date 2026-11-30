@@ -1,4 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
+import { MODO_COMPRA } from '../../../core/config/vitrine';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -40,6 +41,7 @@ describe('DetalheProduto', () => {
       imports: [DetalheProduto],
       providers: [
         provideRouter([]),
+        { provide: MODO_COMPRA, useValue: 'site' },
         provideHttpClient(),
         provideHttpClientTesting(),
         provideLocalePtBr(),

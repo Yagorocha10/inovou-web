@@ -1,0 +1,47 @@
+.resumo__pix {
+  margin: 4px 0 16px;
+  color: var(--inovou-success);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.botao-whatsapp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--inovou-buy);
+  color: #fcfcfc;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: var(--inovou-buy-dark);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--inovou-blue);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+}
+
+.resumo__nota {
+  margin: 12px 0 0;
+  color: var(--inovou-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}

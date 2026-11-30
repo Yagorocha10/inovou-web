@@ -1,6 +1,16 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes, UrlTree } from '@angular/router';
+import { MODO_COMPRA } from './core/config/vitrine';
 import { adminGuard, authGuard, visitanteGuard } from './core/guards/auth.guards';
 import { alteracoesNaoSalvasGuard } from './core/guards/alteracoes-nao-salvas.guard';
+
+function compraPeloWhatsapp(): boolean {
+  return inject(MODO_COMPRA) === 'whatsapp';
+}
+
+function checkoutSoComCompraNoSite(): boolean | UrlTree {
+  return compraPeloWhatsapp() ? inject(Router).parseUrl('/carrinho') : true;
+}
 
 export const routes: Routes = [
   {
@@ -45,6 +55,13 @@ export const routes: Routes = [
   },
   {
     path: 'carrinho',
+    canMatch: [compraPeloWhatsapp],
+    loadComponent: () =>
+      import('./features/carrinho/carrinho-whatsapp-pagina').then((m) => m.CarrinhoWhatsappPagina),
+    title: 'Carrinho | Inovou Store',
+  },
+  {
+    path: 'carrinho',
     canActivate: [authGuard],
     loadComponent: () =>
       import('./features/carrinho/carrinho-pagina').then((m) => m.CarrinhoPagina),
@@ -52,6 +69,7 @@ export const routes: Routes = [
   },
   {
     path: 'checkout',
+    canMatch: [checkoutSoComCompraNoSite],
     canActivate: [authGuard],
     loadComponent: () =>
       import('./features/checkout/checkout-pagina/checkout-pagina').then((m) => m.CheckoutPagina),

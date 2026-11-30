@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { MODO_DETALHE_PRODUTO } from '../../../core/config/vitrine';
+import { MODO_COMPRA, MODO_DETALHE_PRODUTO } from '../../../core/config/vitrine';
 import { provideLocalePtBr } from '../../../core/locale';
 import { ProdutoResumo } from '../../../core/models/catalogo';
 import { JanelaProdutoService } from '../janela-produto/janela-produto.service';
@@ -24,6 +24,7 @@ describe('CardProduto', () => {
       imports: [CardProduto],
       providers: [
         provideRouter([]),
+        { provide: MODO_COMPRA, useValue: 'site' },
         provideLocalePtBr(),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -101,6 +102,25 @@ describe('CardProduto', () => {
     ).click();
 
     expect(abrir).toHaveBeenCalledWith({ ...controle, disponivel: false });
+  });
+
+  it('no modo WhatsApp, visitante adiciona ao carrinho sem fazer login', async () => {
+    TestBed.overrideProvider(MODO_COMPRA, { useValue: 'whatsapp' });
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigate');
+    const fixture = TestBed.createComponent(CardProduto);
+    fixture.componentRef.setInput('produto', controle);
+    await fixture.whenStable();
+
+    (
+      (fixture.nativeElement as HTMLElement).querySelector(
+        'button.card__acao:not(.card__acao--detalhes)',
+      ) as HTMLButtonElement
+    ).click();
+
+    expect(navegar).not.toHaveBeenCalled();
+    expect(JSON.parse(localStorage.getItem('inovou.carrinho-whatsapp') ?? '[]')).toEqual([
+      expect.objectContaining({ produtoId: controle.id, quantidade: 1 }),
+    ]);
   });
 
   it('produto esgotado não tem botão de adicionar, só ver detalhes', async () => {
