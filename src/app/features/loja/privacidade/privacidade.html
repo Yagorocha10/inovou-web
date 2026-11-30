@@ -1,0 +1,78 @@
+<article class="politica">
+  <header class="politica__cabecalho">
+    <h1 class="politica__titulo">Política de privacidade</h1>
+    <p class="politica__resumo">
+      Quais dados a {{ loja.nome }} usa, para quê e como você pode pedir para ver, corrigir ou
+      apagar os seus. Esta política segue a Lei Geral de Proteção de Dados (Lei 13.709/2018).
+    </p>
+  </header>
+
+  <section class="politica__secao" aria-labelledby="quem">
+    <h2 id="quem">Quem cuida dos seus dados</h2>
+    <p>{{ loja.nome }}, {{ loja.documento }}, {{ loja.cidade }}.</p>
+  </section>
+
+  <section class="politica__secao" aria-labelledby="quais">
+    <h2 id="quais">Quais dados usamos</h2>
+    <ul>
+      <li>
+        <strong>No seu navegador:</strong> o carrinho e os favoritos ficam guardados só no seu
+        aparelho. Eles não são enviados para a loja até você finalizar o pedido.
+      </li>
+      <li>
+        <strong>Ao finalizar pelo WhatsApp:</strong> os produtos do pedido e os dados que você
+        mandar na conversa, como nome, telefone e endereço de entrega.
+      </li>
+      <li>
+        <strong>Se você criar uma conta:</strong> nome, e-mail, senha, endereços de entrega, pedidos
+        e avaliações que você escrever. A senha é guardada de forma criptografada e nem a loja
+        consegue vê-la.
+      </li>
+    </ul>
+  </section>
+
+  <section class="politica__secao" aria-labelledby="para-que">
+    <h2 id="para-que">Para que usamos</h2>
+    <ul>
+      <li>Confirmar e entregar o seu pedido.</li>
+      <li>Falar com você sobre o pedido, trocas e devoluções.</li>
+      <li>Cumprir obrigações legais, como guardar registros de venda.</li>
+    </ul>
+    <p>
+      Não vendemos nem alugamos seus dados. Só repassamos o necessário para a entrega acontecer ou
+      quando a lei exigir.
+    </p>
+  </section>
+
+  <section class="politica__secao" aria-labelledby="publico">
+    <h2 id="publico">O que aparece no site</h2>
+    <p>
+      Nas avaliações e depoimentos publicados, mostramos só o seu primeiro nome e a inicial do
+      sobrenome. Depoimentos enviados pelo WhatsApp só são publicados com a sua autorização.
+    </p>
+  </section>
+
+  <section class="politica__secao" aria-labelledby="direitos">
+    <h2 id="direitos">Seus direitos</h2>
+    <p>Você pode pedir a qualquer momento para:</p>
+    <ul>
+      <li>saber quais dados seus a loja tem;</li>
+      <li>corrigir dados errados ou desatualizados;</li>
+      <li>apagar seus dados, quando não houver obrigação legal de guardá-los;</li>
+      <li>tirar uma autorização que você deu, como a de publicar um depoimento.</li>
+    </ul>
+    <p class="politica__dica">
+      Para apagar o carrinho e os favoritos guardados no seu aparelho, basta limpar os dados do site
+      no seu navegador.
+    </p>
+  </section>
+
+  <section class="politica__contato" aria-labelledby="contato-privacidade">
+    <h2 id="contato-privacidade">Quer falar sobre seus dados?</h2>
+    <p>Chame a loja no WhatsApp e diga o que você precisa.</p>
+    <a class="botao-whatsapp politica__botao" [href]="linkWhatsapp" target="_blank" rel="noopener">
+      <app-icone-whatsapp />
+      Falar com a loja no WhatsApp
+    </a>
+  </section>
+</article>

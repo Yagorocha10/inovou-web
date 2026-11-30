@@ -132,6 +132,14 @@
   color: rgba(246, 249, 252, 0.6);
 }
 
+.footer__copy p {
+  margin: 0;
+}
+
+.footer__copy p + p {
+  margin-top: 4px;
+}
+
 @media (max-width: 1023px) {
   .footer__colunas {
     grid-template-columns: repeat(2, minmax(0, 1fr));

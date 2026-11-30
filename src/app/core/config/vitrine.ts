@@ -15,3 +15,9 @@ export const MODO_COMPRA = new InjectionToken<ModoCompra>('MODO_COMPRA', {
 });
 
 export const WHATSAPP_LOJA = '559187226520';
+
+export const DADOS_DA_LOJA = {
+  nome: 'Inovou Store',
+  documento: 'CNPJ 00.000.000/0000-00',
+  cidade: 'Belém - PA',
+};

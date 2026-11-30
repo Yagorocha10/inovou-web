@@ -36,6 +36,12 @@ export const routes: Routes = [
     title: 'Trocas e devoluções | Inovou Store',
   },
   {
+    path: 'privacidade',
+    loadComponent: () =>
+      import('./features/loja/privacidade/privacidade').then((m) => m.Privacidade),
+    title: 'Política de privacidade | Inovou Store',
+  },
+  {
     path: 'favoritos',
     loadComponent: () => import('./features/loja/favoritos/favoritos').then((m) => m.Favoritos),
     title: 'Favoritos | Inovou Store',

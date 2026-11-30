@@ -57,6 +57,7 @@
         }
         <li><a routerLink="/favoritos">Meus favoritos</a></li>
         <li><a routerLink="/trocas-e-devolucoes">Trocas e devoluções</a></li>
+        <li><a routerLink="/privacidade">Política de privacidade</a></li>
       </ul>
     </div>
 
@@ -72,7 +73,10 @@
     </div>
   </div>
 
-  <div class="footer__copy">© {{ anoAtual }} Inovou Store. Todos os direitos reservados.</div>
+  <div class="footer__copy">
+    <p>© {{ anoAtual }} {{ loja.nome }}. Todos os direitos reservados.</p>
+    <p>{{ loja.nome }} · {{ loja.documento }} · {{ loja.cidade }}</p>
+  </div>
 </footer>
 
 <a
