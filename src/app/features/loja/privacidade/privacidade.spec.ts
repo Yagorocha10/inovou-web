@@ -10,7 +10,7 @@ describe('Privacidade', () => {
     const texto = tela.textContent?.replace(/\s+/g, ' ') ?? '';
 
     expect(tela.querySelector('h1')?.textContent).toContain('Política de privacidade');
-    expect(texto).toContain('Inovou Store, CNPJ 00.000.000/0000-00, Belém - PA.');
+    expect(texto).toContain('Inovou Store, CNPJ 96.949.857/0001-21, Belém - PA.');
     expect(texto).toContain('Não vendemos nem alugamos seus dados');
     expect(texto).toContain('apagar seus dados');
     expect(tela.querySelector('a.politica__botao')?.getAttribute('href')).toContain(

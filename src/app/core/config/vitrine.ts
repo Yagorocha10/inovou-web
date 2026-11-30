@@ -18,6 +18,6 @@ export const WHATSAPP_LOJA = '559187226520';
 
 export const DADOS_DA_LOJA = {
   nome: 'Inovou Store',
-  documento: 'CNPJ 00.000.000/0000-00',
+  documento: 'CNPJ 96.949.857/0001-21',
   cidade: 'Belém - PA',
 };
