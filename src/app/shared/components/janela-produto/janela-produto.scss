@@ -398,6 +398,10 @@
 }
 
 .janela__comprar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: 14px 0;
   border: 0;
   background: var(--inovou-buy);

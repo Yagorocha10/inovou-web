@@ -2,6 +2,7 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
+import { IconeWhatsapp } from '../../shared/components/icone-whatsapp/icone-whatsapp';
 import { abrirWhatsapp, mensagemDoPedido, totalNoPix } from '../../core/pedido-whatsapp';
 import {
   CarrinhoWhatsappService,
@@ -10,7 +11,7 @@ import {
 
 @Component({
   selector: 'app-carrinho-whatsapp-pagina',
-  imports: [CurrencyPipe, MatIconModule, RouterLink],
+  imports: [CurrencyPipe, IconeWhatsapp, MatIconModule, RouterLink],
   templateUrl: './carrinho-whatsapp-pagina.html',
   styleUrls: ['./carrinho-pagina.scss', './carrinho-whatsapp-pagina.scss'],
 })

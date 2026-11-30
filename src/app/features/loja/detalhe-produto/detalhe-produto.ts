@@ -13,6 +13,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { CarrinhoWhatsappService } from '../../../core/services/carrinho-whatsapp.service';
 import { CarrinhoService } from '../../../core/services/carrinho.service';
 import { ProdutoService } from '../../../core/services/produto.service';
+import { IconeWhatsapp } from '../../../shared/components/icone-whatsapp/icone-whatsapp';
 import { AvaliacoesProduto } from './avaliacoes-produto/avaliacoes-produto';
 
 const WHATSAPP_LOJA = '559187226520';
@@ -20,7 +21,7 @@ const QUANTIDADE_MAXIMA = 99;
 
 @Component({
   selector: 'app-detalhe-produto',
-  imports: [RouterLink, CurrencyPipe, DecimalPipe, MatIconModule, AvaliacoesProduto],
+  imports: [RouterLink, CurrencyPipe, DecimalPipe, MatIconModule, AvaliacoesProduto, IconeWhatsapp],
   templateUrl: './detalhe-produto.html',
   styleUrl: './detalhe-produto.scss',
 })

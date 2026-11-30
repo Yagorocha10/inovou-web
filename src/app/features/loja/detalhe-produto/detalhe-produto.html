@@ -112,14 +112,21 @@
                 +
               </button>
             </div>
-            <button
-              type="button"
-              class="botao botao--primario compra__botao"
-              [disabled]="comprando() || adicionando()"
-              (click)="comprarAgora()"
-            >
-              {{ comprando() ? 'Indo para o checkout...' : 'Comprar agora' }}
-            </button>
+            @if (compraPeloWhatsapp) {
+              <button type="button" class="compra__botao botao-whatsapp" (click)="comprarAgora()">
+                <app-icone-whatsapp />
+                Finalizar pelo WhatsApp
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="botao botao--primario compra__botao"
+                [disabled]="comprando() || adicionando()"
+                (click)="comprarAgora()"
+              >
+                {{ comprando() ? 'Indo para o checkout...' : 'Comprar agora' }}
+              </button>
+            }
             <button
               type="button"
               class="botao botao--secundario compra__botao"

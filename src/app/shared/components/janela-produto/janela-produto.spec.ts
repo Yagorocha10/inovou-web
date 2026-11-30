@@ -233,13 +233,16 @@ describe('JanelaProduto', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/entrar'], { queryParams: { retorno: '/' } });
   });
 
-  it('no modo WhatsApp, comprar agora abre a conversa com o produto e a quantidade', async () => {
+  it('no modo WhatsApp, Finalizar pelo WhatsApp abre a conversa com o produto e a quantidade', async () => {
     const abrirJanela = vi.spyOn(window, 'open').mockReturnValue(null);
     const tela = await abrir(resumo, detalhe, 'whatsapp');
 
+    expect(tela.querySelector('.janela__comprar app-icone-whatsapp')).not.toBeNull();
+    expect(botao(tela, 'Comprar agora')).toBeUndefined();
+
     (tela.querySelector('[aria-label="Aumentar"]') as HTMLButtonElement).click();
     await atualizar();
-    botao(tela, 'Comprar agora').click();
+    botao(tela, 'Finalizar pelo WhatsApp').click();
 
     http.expectNone('/api/carrinho/itens');
     expect(router.navigate).not.toHaveBeenCalled();
@@ -277,7 +280,7 @@ describe('JanelaProduto', () => {
 
     expect(tela.querySelector('.janela__selo--esgotado')).toBeNull();
     expect(texto(tela, '.janela__quantidade span')).toBe('4');
-    expect(botao(tela, 'Comprar agora').disabled).toBe(false);
+    expect(botao(tela, 'Finalizar pelo WhatsApp').disabled).toBe(false);
   });
 
   it('produto esgotado não deixa comprar e oferece o WhatsApp', async () => {

@@ -168,7 +168,12 @@
           [disabled]="ocupado()"
           (click)="comprarAgora()"
         >
-          {{ comprando() ? 'Indo para o pagamento...' : 'Comprar agora' }}
+          @if (compraPeloWhatsapp) {
+            <app-icone-whatsapp />
+            Finalizar pelo WhatsApp
+          } @else {
+            {{ comprando() ? 'Indo para o pagamento...' : 'Comprar agora' }}
+          }
         </button>
         <button
           type="button"

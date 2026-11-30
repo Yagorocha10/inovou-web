@@ -13,12 +13,13 @@ import { CarrinhoWhatsappService } from '../../../core/services/carrinho-whatsap
 import { CarrinhoService } from '../../../core/services/carrinho.service';
 import { FavoritosService } from '../../../core/services/favoritos.service';
 import { ProdutoService } from '../../../core/services/produto.service';
+import { IconeWhatsapp } from '../icone-whatsapp/icone-whatsapp';
 
 const QUANTIDADE_MAXIMA = 99;
 
 @Component({
   selector: 'app-janela-produto',
-  imports: [CurrencyPipe, DecimalPipe, RouterLink],
+  imports: [CurrencyPipe, DecimalPipe, IconeWhatsapp, RouterLink],
   templateUrl: './janela-produto.html',
   styleUrl: './janela-produto.scss',
 })
@@ -30,7 +31,7 @@ export class JanelaProduto {
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
   private readonly carrinhoWhatsapp = inject(CarrinhoWhatsappService);
-  private readonly compraPeloWhatsapp = inject(MODO_COMPRA) === 'whatsapp';
+  protected readonly compraPeloWhatsapp = inject(MODO_COMPRA) === 'whatsapp';
   protected readonly favoritos = inject(FavoritosService);
 
   protected readonly produto = inject<ProdutoResumo>(DIALOG_DATA);
