@@ -14,7 +14,8 @@
 .janela__foto {
   position: relative;
   overflow: hidden;
-  background: var(--inovou-muted);
+  border-right: 1px solid var(--inovou-border);
+  background: #ffffff;
 
   &::before {
     content: '';
@@ -51,9 +52,11 @@
 
   img {
     display: block;
+    box-sizing: border-box;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    padding: 8%;
+    object-fit: contain;
     user-select: none;
   }
 }
@@ -493,6 +496,11 @@
 @media (max-width: 639px) {
   .janela {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .janela__foto {
+    border-right: 0;
+    border-bottom: 1px solid var(--inovou-border);
   }
 
   .janela__fechar {
