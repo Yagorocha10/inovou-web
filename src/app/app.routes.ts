@@ -30,6 +30,12 @@ export const routes: Routes = [
     title: 'Produto | Inovou Store',
   },
   {
+    path: 'trocas-e-devolucoes',
+    loadComponent: () =>
+      import('./features/loja/trocas-devolucoes/trocas-devolucoes').then((m) => m.TrocasDevolucoes),
+    title: 'Trocas e devoluções | Inovou Store',
+  },
+  {
     path: 'favoritos',
     loadComponent: () => import('./features/loja/favoritos/favoritos').then((m) => m.Favoritos),
     title: 'Favoritos | Inovou Store',
