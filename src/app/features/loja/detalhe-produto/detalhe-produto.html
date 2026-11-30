@@ -85,11 +85,13 @@
             >ou <strong>{{ precoPix | currency }}</strong> no Pix (5% de desconto)</span
           >
         }
-        @if (item.disponivel) {
-          <span class="compra__estoque">
-            <span class="compra__ponto"></span>
-            Em estoque · {{ item.estoque }} {{ item.estoque === 1 ? 'unidade' : 'unidades' }}
-          </span>
+        @if (disponivel()) {
+          @if (!compraPeloWhatsapp) {
+            <span class="compra__estoque">
+              <span class="compra__ponto"></span>
+              Em estoque · {{ item.estoque }} {{ item.estoque === 1 ? 'unidade' : 'unidades' }}
+            </span>
+          }
           <div class="compra__acoes">
             <div class="quantidade" role="group" aria-label="Quantidade">
               <button
@@ -104,7 +106,7 @@
               <button
                 type="button"
                 aria-label="Aumentar quantidade"
-                [disabled]="quantidade() >= item.estoque"
+                [disabled]="quantidade() >= limiteDeQuantidade()"
                 (click)="alterarQuantidade(1)"
               >
                 +

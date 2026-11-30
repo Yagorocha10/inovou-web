@@ -1,5 +1,5 @@
-<article class="card" [class.card--esgotado]="!produto().disponivel">
-  @if (!produto().disponivel) {
+<article class="card" [class.card--esgotado]="!disponivel()">
+  @if (!disponivel()) {
     <span class="card__selo">Esgotado</span>
   } @else if (desconto() > 0) {
     <span class="card__selo card__selo--desconto">-{{ desconto() }}%</span>
@@ -84,11 +84,11 @@
         </span>
       }
       <span class="card__preco">{{ produto().preco | currency }}</span>
-      @if (produto().disponivel && produto().precoPix; as precoPix) {
+      @if (disponivel() && produto().precoPix; as precoPix) {
         <span class="card__pix">ou {{ precoPix | currency }} no Pix</span>
       }
     </div>
-    @if (produto().disponivel) {
+    @if (disponivel()) {
       <button type="button" class="card__acao" [disabled]="adicionando()" (click)="adicionar()">
         <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">shopping_cart</mat-icon>
         {{ adicionando() ? 'Adicionando...' : 'Adicionar' }}

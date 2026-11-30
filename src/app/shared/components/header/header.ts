@@ -22,10 +22,10 @@ export class Header {
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
 
-  protected readonly quantidadeCarrinho =
-    inject(MODO_COMPRA) === 'whatsapp'
-      ? inject(CarrinhoWhatsappService).quantidadeTotal
-      : inject(CarrinhoService).quantidadeTotal;
+  protected readonly compraPeloWhatsapp = inject(MODO_COMPRA) === 'whatsapp';
+  protected readonly quantidadeCarrinho = this.compraPeloWhatsapp
+    ? inject(CarrinhoWhatsappService).quantidadeTotal
+    : inject(CarrinhoService).quantidadeTotal;
 
   protected readonly categorias = toSignal(
     inject(CategoriaService)

@@ -35,4 +35,15 @@ describe('Header no modo de compra pelo WhatsApp', () => {
     );
     expect(tela.querySelector('.acoes__badge')?.textContent).toContain('3');
   });
+
+  it('esconde Minha conta e Meus pedidos e mantém os favoritos', async () => {
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable();
+    const tela = fixture.nativeElement as HTMLElement;
+
+    expect(tela.querySelector('a[href="/entrar"]')).toBeNull();
+    expect(tela.querySelector('a[href="/conta"]')).toBeNull();
+    expect(tela.querySelector('a[href="/pedidos"]')).toBeNull();
+    expect(tela.querySelector('a[href="/favoritos"]')).not.toBeNull();
+  });
 });

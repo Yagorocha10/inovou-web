@@ -16,6 +16,7 @@ import { ProdutoService } from '../../../core/services/produto.service';
 import { AvaliacoesProduto } from './avaliacoes-produto/avaliacoes-produto';
 
 const WHATSAPP_LOJA = '559187226520';
+const QUANTIDADE_MAXIMA = 99;
 
 @Component({
   selector: 'app-detalhe-produto',
@@ -31,7 +32,16 @@ export class DetalheProduto {
   private readonly router = inject(Router);
   private readonly carrinho = inject(CarrinhoService);
   private readonly carrinhoWhatsapp = inject(CarrinhoWhatsappService);
-  private readonly compraPeloWhatsapp = inject(MODO_COMPRA) === 'whatsapp';
+  protected readonly compraPeloWhatsapp = inject(MODO_COMPRA) === 'whatsapp';
+  protected readonly disponivel = computed(
+    () => this.compraPeloWhatsapp || (this.produto.hasValue() && this.produto.value().disponivel),
+  );
+  protected readonly limiteDeQuantidade = computed(() => {
+    if (this.compraPeloWhatsapp) {
+      return QUANTIDADE_MAXIMA;
+    }
+    return this.produto.hasValue() ? Math.max(this.produto.value().estoque, 1) : 1;
+  });
 
   readonly slug = input.required<string>();
 
@@ -74,8 +84,9 @@ export class DetalheProduto {
   }
 
   protected alterarQuantidade(delta: number): void {
-    const maximo = this.produto.hasValue() ? this.produto.value().estoque : 1;
-    this.quantidade.update((atual) => Math.min(Math.max(atual + delta, 1), Math.max(maximo, 1)));
+    this.quantidade.update((atual) =>
+      Math.min(Math.max(atual + delta, 1), this.limiteDeQuantidade()),
+    );
   }
 
   protected adicionarAoCarrinho(): void {
@@ -91,7 +102,7 @@ export class DetalheProduto {
           nome: produto.nome,
           preco: produto.preco,
           imagem: produto.imagens[0] ?? null,
-          estoque: produto.estoque,
+          estoque: null,
         },
         this.quantidade(),
       );

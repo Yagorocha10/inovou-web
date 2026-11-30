@@ -52,7 +52,9 @@
           <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">local_shipping</mat-icon>
           Entregas em Belém e região metropolitana
         </li>
-        <li><a routerLink="/pedidos">Meus pedidos</a></li>
+        @if (!compraPeloWhatsapp) {
+          <li><a routerLink="/pedidos">Meus pedidos</a></li>
+        }
         <li><a routerLink="/favoritos">Meus favoritos</a></li>
       </ul>
     </div>

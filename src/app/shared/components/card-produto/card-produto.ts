@@ -26,6 +26,9 @@ export class CardProduto {
   private readonly janela = inject(JanelaProdutoService);
   private readonly carrinhoWhatsapp = inject(CarrinhoWhatsappService);
   private readonly compraPeloWhatsapp = inject(MODO_COMPRA) === 'whatsapp';
+  protected readonly disponivel = computed(
+    () => this.compraPeloWhatsapp || this.produto().disponivel,
+  );
   protected readonly favoritos = inject(FavoritosService);
   protected readonly abreJanela = inject(MODO_DETALHE_PRODUTO) === 'janela';
 

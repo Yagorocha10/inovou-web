@@ -46,25 +46,27 @@
           <span class="acoes__texto">Admin</span>
         </a>
       }
-      @if (auth.logado()) {
-        <a routerLink="/conta" class="acoes__link acoes__link--conta" aria-label="Minha conta">
-          <mat-icon fontSet="material-symbols-outlined">person</mat-icon>
-          <span class="acoes__texto">
-            <small>Olá, {{ auth.primeiroNome() }}</small>
-            Minha conta
-          </span>
-        </a>
-        <a routerLink="/pedidos" class="acoes__icone-link" aria-label="Meus pedidos">
-          <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">receipt_long</mat-icon>
-        </a>
-      } @else {
-        <a routerLink="/entrar" class="acoes__link acoes__link--conta">
-          <mat-icon fontSet="material-symbols-outlined">person</mat-icon>
-          <span class="acoes__texto">
-            <small>Olá, visitante</small>
-            Minha conta
-          </span>
-        </a>
+      @if (!compraPeloWhatsapp) {
+        @if (auth.logado()) {
+          <a routerLink="/conta" class="acoes__link acoes__link--conta" aria-label="Minha conta">
+            <mat-icon fontSet="material-symbols-outlined">person</mat-icon>
+            <span class="acoes__texto">
+              <small>Olá, {{ auth.primeiroNome() }}</small>
+              Minha conta
+            </span>
+          </a>
+          <a routerLink="/pedidos" class="acoes__icone-link" aria-label="Meus pedidos">
+            <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">receipt_long</mat-icon>
+          </a>
+        } @else {
+          <a routerLink="/entrar" class="acoes__link acoes__link--conta">
+            <mat-icon fontSet="material-symbols-outlined">person</mat-icon>
+            <span class="acoes__texto">
+              <small>Olá, visitante</small>
+              Minha conta
+            </span>
+          </a>
+        }
       }
       <a
         routerLink="/favoritos"

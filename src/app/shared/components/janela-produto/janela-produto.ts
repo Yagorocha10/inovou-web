@@ -14,6 +14,8 @@ import { CarrinhoService } from '../../../core/services/carrinho.service';
 import { FavoritosService } from '../../../core/services/favoritos.service';
 import { ProdutoService } from '../../../core/services/produto.service';
 
+const QUANTIDADE_MAXIMA = 99;
+
 @Component({
   selector: 'app-janela-produto',
   imports: [CurrencyPipe, DecimalPipe, RouterLink],
@@ -65,7 +67,7 @@ export class JanelaProduto {
       : 0,
   );
   protected readonly disponivel = computed(
-    () => this.carregado()?.disponivel ?? this.produto.disponivel,
+    () => this.compraPeloWhatsapp || (this.carregado()?.disponivel ?? this.produto.disponivel),
   );
   protected readonly nota = computed(
     () => this.carregado()?.notaMedia ?? this.produto.notaMedia ?? null,
@@ -77,7 +79,9 @@ export class JanelaProduto {
   protected readonly vendidos = computed(() => this.carregado()?.totalVendidos ?? 0);
   protected readonly descricao = computed(() => this.carregado()?.descricao?.trim() ?? '');
   protected readonly caracteristicas = computed(() => this.carregado()?.caracteristicas ?? []);
-  protected readonly maximo = computed(() => Math.max(this.carregado()?.estoque ?? 1, 1));
+  protected readonly maximo = computed(() =>
+    this.compraPeloWhatsapp ? QUANTIDADE_MAXIMA : Math.max(this.carregado()?.estoque ?? 1, 1),
+  );
 
   protected readonly favorito = computed(() => this.favoritos.ehFavorito(this.produto.slug));
   protected readonly quantidade = signal(1);
@@ -197,7 +201,7 @@ export class JanelaProduto {
       nome: this.produto.nome,
       preco: this.preco(),
       imagem: this.fotos()[0] ?? null,
-      estoque: this.carregado()?.estoque ?? null,
+      estoque: null,
     };
   }
 

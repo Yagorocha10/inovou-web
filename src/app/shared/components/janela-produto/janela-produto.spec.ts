@@ -258,8 +258,26 @@ describe('JanelaProduto', () => {
     expect(router.navigate).not.toHaveBeenCalledWith(['/entrar'], expect.anything());
     expect(fechar).toHaveBeenCalled();
     expect(JSON.parse(localStorage.getItem('inovou.carrinho-whatsapp') ?? '[]')).toEqual([
-      expect.objectContaining({ produtoId: 4, quantidade: 1, estoque: 2, preco: 329.9 }),
+      expect.objectContaining({ produtoId: 4, quantidade: 1, estoque: null, preco: 329.9 }),
     ]);
+  });
+
+  it('no modo WhatsApp, o estoque não bloqueia a compra nem limita a quantidade', async () => {
+    const tela = await abrir(
+      { ...resumo, disponivel: false },
+      { ...detalhe, disponivel: false, estoque: 0 },
+      'whatsapp',
+    );
+    const aumentar = tela.querySelector('[aria-label="Aumentar"]') as HTMLButtonElement;
+
+    aumentar.click();
+    aumentar.click();
+    aumentar.click();
+    await atualizar();
+
+    expect(tela.querySelector('.janela__selo--esgotado')).toBeNull();
+    expect(texto(tela, '.janela__quantidade span')).toBe('4');
+    expect(botao(tela, 'Comprar agora').disabled).toBe(false);
   });
 
   it('produto esgotado não deixa comprar e oferece o WhatsApp', async () => {

@@ -123,6 +123,17 @@ describe('CardProduto', () => {
     ]);
   });
 
+  it('no modo WhatsApp, produto sem estoque continua à venda', async () => {
+    TestBed.overrideProvider(MODO_COMPRA, { useValue: 'whatsapp' });
+    const fixture = TestBed.createComponent(CardProduto);
+    fixture.componentRef.setInput('produto', { ...controle, disponivel: false });
+    await fixture.whenStable();
+    const card = fixture.nativeElement as HTMLElement;
+
+    expect(card.querySelector('.card--esgotado')).toBeNull();
+    expect(card.querySelector('button.card__acao:not(.card__acao--detalhes)')).not.toBeNull();
+  });
+
   it('produto esgotado não tem botão de adicionar, só ver detalhes', async () => {
     const fixture = TestBed.createComponent(CardProduto);
     fixture.componentRef.setInput('produto', { ...controle, disponivel: false });
